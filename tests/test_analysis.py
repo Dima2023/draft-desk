@@ -48,6 +48,21 @@ class AnalysisTest(unittest.TestCase):
         # Slot 13+ bans (phase 2) must not count as phase-1.
         self.assertNotIn("X4", [x["champion"] for x in r["phase1_bans"]])
 
+    def test_missing_champion_names_are_not_reported(self):
+        g = {**G[0], "draft": [
+            {"seq": 1, "kind": "ban", "team_id": "A", "champion": None},
+            {"seq": 2, "kind": "ban", "team_id": "B", "champion": ""},
+            {"seq": 7, "kind": "pick", "team_id": "A"},
+        ]}
+        r = A.scouting_report([g], A.Filters("A"))
+
+        for key in ("phase1_bans", "all_bans", "banned_against", "phase1_picks", "first_picks_on_blue", "most_picked", "saved_for_late_games"):
+            self.assertEqual(r[key], [])
+        self.assertEqual(r["games"], 1)
+        self.assertEqual(r["by_game_number"]["G1"]["games"], 1)
+        self.assertEqual(r["by_game_number"]["G1"]["phase1_bans"], [])
+        self.assertEqual(r["by_game_number"]["G1"]["phase1_picks"], [])
+
     def test_draft_by_game_number(self):
         r = A.scouting_report(G, A.Filters("A"))
         by_game = r["by_game_number"]

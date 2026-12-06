@@ -34,6 +34,9 @@ class Store:
 
 def filters_from(q: dict) -> A.Filters:
     one = lambda k: (q.get(k) or [None])[0] or None
+    last_n = int(one("last_n")) if one("last_n") else None
+    if last_n is not None and last_n < 0:
+        raise ValueError("last_n must be non-negative")
     return A.Filters(
         team_id=one("team") or "",
         side=one("side"),
@@ -41,7 +44,7 @@ def filters_from(q: dict) -> A.Filters:
         since=one("since"),
         until=one("until"),
         events=tuple(e for e in (one("events") or "").split("|") if e),
-        last_n=int(one("last_n")) if one("last_n") else None,
+        last_n=last_n,
     )
 
 

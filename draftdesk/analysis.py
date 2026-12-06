@@ -103,25 +103,28 @@ def scouting_report(games: list[dict], f: Filters, top: int = 10) -> dict:
         else:
             n_early += 1
         for a in g["draft"]:
+            champion = a.get("champion")
+            if not champion:
+                continue
             ours = a["team_id"] == tid
             if a["kind"] == "ban":
                 if ours:
-                    bans_all[a["champion"]] += 1
+                    bans_all[champion] += 1
                     if PHASE.get(a["seq"]) == "ban1":
-                        bans1[a["champion"]] += 1
-                        by_game_number[bucket]["phase1_bans"][a["champion"]] += 1
+                        bans1[champion] += 1
+                        by_game_number[bucket]["phase1_bans"][champion] += 1
                 else:
-                    banned_against[a["champion"]] += 1
+                    banned_against[champion] += 1
             elif ours:
-                picks_all[a["champion"]] += 1
+                picks_all[champion] += 1
                 if won:
-                    wins_with[a["champion"]] += 1
+                    wins_with[champion] += 1
                 if PHASE.get(a["seq"]) == "pick1":
-                    picks1[a["champion"]] += 1
-                    by_game_number[bucket]["phase1_picks"][a["champion"]] += 1
+                    picks1[champion] += 1
+                    by_game_number[bucket]["phase1_picks"][champion] += 1
                 if a["seq"] == FIRST_PICK_SLOT:
-                    first_picks[a["champion"]] += 1
-                (late if late_game else early)[a["champion"]] += 1
+                    first_picks[champion] += 1
+                (late if late_game else early)[champion] += 1
 
     def table(counter: Counter, denom: int, extra=None, limit: int | None = None) -> list[dict]:
         rows = []
