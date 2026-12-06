@@ -89,9 +89,15 @@ def scouting_report(games: list[dict], f: Filters, top: int = 10) -> dict:
     blue_games = sum(1 for g in gs if g["teams"][tid]["side"] == "blue")
     early, late = Counter(), Counter()  # picks in games 1-2 vs 3+
     n_early = n_late = 0
+    by_game_number = {
+        bucket: {"games": 0, "phase1_bans": Counter(), "phase1_picks": Counter()}
+        for bucket in ("G1", "G2", "G3+")
+    }
     for g in gs:
         won = g["winner_team_id"] == tid
         late_game = g["game_number"] >= 3
+        bucket = "G3+" if late_game else f"G{g['game_number']}"
+        by_game_number[bucket]["games"] += 1
         if late_game:
             n_late += 1
         else:
@@ -103,6 +109,7 @@ def scouting_report(games: list[dict], f: Filters, top: int = 10) -> dict:
                     bans_all[a["champion"]] += 1
                     if PHASE.get(a["seq"]) == "ban1":
                         bans1[a["champion"]] += 1
+                        by_game_number[bucket]["phase1_bans"][a["champion"]] += 1
                 else:
                     banned_against[a["champion"]] += 1
             elif ours:
@@ -111,13 +118,14 @@ def scouting_report(games: list[dict], f: Filters, top: int = 10) -> dict:
                     wins_with[a["champion"]] += 1
                 if PHASE.get(a["seq"]) == "pick1":
                     picks1[a["champion"]] += 1
+                    by_game_number[bucket]["phase1_picks"][a["champion"]] += 1
                 if a["seq"] == FIRST_PICK_SLOT:
                     first_picks[a["champion"]] += 1
                 (late if late_game else early)[a["champion"]] += 1
 
-    def table(counter: Counter, denom: int, extra=None) -> list[dict]:
+    def table(counter: Counter, denom: int, extra=None, limit: int | None = None) -> list[dict]:
         rows = []
-        for champ, k in counter.most_common(top):
+        for champ, k in counter.most_common(top if limit is None else limit):
             row = {"champion": champ, **rate(k, denom)}
             if extra:
                 row.update(extra(champ))
@@ -136,11 +144,16 @@ def scouting_report(games: list[dict], f: Filters, top: int = 10) -> dict:
             })
     saved.sort(key=lambda r: (-r["late_share"], -r["late_games"]["k"]))
 
+    for data in by_game_number.values():
+        data["phase1_bans"] = table(data["phase1_bans"], data["games"], limit=5)
+        data["phase1_picks"] = table(data["phase1_picks"], data["games"], limit=5)
+
     return {
         "games": n,
         "blue_games": blue_games,
         "wins": sum(1 for g in gs if g["winner_team_id"] == tid),
         "phase1_bans": table(bans1, n),
+        "by_game_number": by_game_number,
         "all_bans": table(bans_all, n),
         "banned_against": table(banned_against, n),
         "phase1_picks": table(picks1, n, lambda c: {"won": wins_with[c], "picked": picks_all[c]}),

@@ -48,6 +48,25 @@ class AnalysisTest(unittest.TestCase):
         # Slot 13+ bans (phase 2) must not count as phase-1.
         self.assertNotIn("X4", [x["champion"] for x in r["phase1_bans"]])
 
+    def test_draft_by_game_number(self):
+        r = A.scouting_report(G, A.Filters("A"))
+        by_game = r["by_game_number"]
+
+        self.assertEqual(list(by_game), ["G1", "G2", "G3+"])
+        self.assertEqual([by_game[bucket]["games"] for bucket in by_game], [2, 2, 2])
+        for bucket in by_game.values():
+            for key in ("phase1_bans", "phase1_picks"):
+                self.assertLessEqual(len(bucket[key]), 5)
+                for row in bucket[key]:
+                    self.assertEqual(set(row) - {"champion"}, {"k", "n", "pct", "lo", "hi"})
+
+        g1_bans = {row["champion"]: row for row in by_game["G1"]["phase1_bans"]}
+        self.assertEqual((g1_bans["X1"]["k"], g1_bans["X1"]["n"], g1_bans["X1"]["pct"]), (1, 2, 50.0))
+        g1_picks = {row["champion"]: row for row in by_game["G1"]["phase1_picks"]}
+        self.assertEqual((g1_picks["a"]["k"], g1_picks["a"]["n"]), (2, 2))
+        g3_picks = {row["champion"]: row for row in by_game["G3+"]["phase1_picks"]}
+        self.assertEqual((g3_picks["L"]["k"], g3_picks["L"]["n"]), (2, 2))
+
     def test_first_pick_on_blue_is_slot_7(self):
         r = A.scouting_report(G, A.Filters("A"))
         fp = {x["champion"]: x["k"] for x in r["first_picks_on_blue"]}

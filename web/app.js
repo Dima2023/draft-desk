@@ -68,6 +68,14 @@ async function renderScout() {
     el("ul", { class: "insights" }, ...insights.map((t) => el("li", {}, t))));
   for (const key of ["phase1_bans", "first_picks_on_blue", "banned_against"]) $("#" + key).replaceChildren(bars(r[key]));
   $("#phase1_picks").replaceChildren(bars(r.phase1_picks, { note: (x) => ` · won ${x.won}/${x.picked}` }));
+  const gameNumberGrid = el("div", { class: "game-number-grid" });
+  for (const [label, bucket] of Object.entries(r.by_game_number)) {
+    gameNumberGrid.append(el("section", { class: "game-number" },
+      el("h3", {}, `${label} · ${bucket.games} ${bucket.games === 1 ? "game" : "games"}`),
+      el("h4", {}, "Phase-1 bans"), bars(bucket.phase1_bans),
+      el("h4", {}, "Phase-1 picks"), bars(bucket.phase1_picks)));
+  }
+  $("#by_game_number").replaceChildren(gameNumberGrid);
   $("#saved_for_late_games").replaceChildren(bars(r.saved_for_late_games, {
     value: (x) => ({ pct: x.late_share, lo: x.late_share, hi: x.late_share, k: x.late_games.k, n: x.late_games.k + x.early_games.k }),
     note: (x) => ` picks late · Game 3+ rate ${x.late_games.pct}% of late games`,
