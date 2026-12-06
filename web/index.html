@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Draft Desk — Fearless draft prep for LoL coaches</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand"><span class="mark" aria-hidden="true">DD</span> Draft Desk</div>
+    <nav role="tablist" aria-label="Views">
+      <button role="tab" aria-selected="true" data-view="scout">Scout opponent</button>
+      <button role="tab" aria-selected="false" data-view="series">Fearless series</button>
+      <button role="tab" aria-selected="false" data-view="self">Self-scout</button>
+    </nav>
+    <span id="meta" class="muted"></span>
+  </header>
+
+  <main>
+    <section class="filters" aria-label="Filters">
+      <label>Team <select id="team"></select></label>
+      <label>Side <select id="side"><option value="">Both</option><option value="blue">Blue</option><option value="red">Red</option></select></label>
+      <label>Since <input id="since" type="date"></label>
+      <label>Patch from <select id="patch"></select></label>
+      <label>Last N games <input id="lastn" type="number" min="0" max="500" placeholder="all"></label>
+      <span id="sample" class="sample"></span>
+    </section>
+
+    <section id="view-scout" class="view">
+      <div class="headline" id="headline"></div>
+      <div class="grid">
+        <article class="card"><h2>Phase-1 bans</h2><p class="hint">Share of their games where they ban it in the first 6 bans.</p><div id="phase1_bans"></div></article>
+        <article class="card"><h2>First pick on blue</h2><p class="hint">Slot B1 pick, out of their blue-side games.</p><div id="first_picks_on_blue"></div></article>
+        <article class="card"><h2>Phase-1 picks</h2><p class="hint">What they lock in before the second ban phase.</p><div id="phase1_picks"></div></article>
+        <article class="card"><h2>Banned against them</h2><p class="hint">What opponents take away from them.</p><div id="banned_against"></div></article>
+        <article class="card wide"><h2>Saved for late games</h2><p class="hint">Fearless: champions they pick mostly in Game 3 and later, once their best picks are used up. Share = late picks / all picks of that champion.</p><div id="saved_for_late_games"></div></article>
+        <article class="card wide"><h2>Player pools</h2><p class="hint">Every champion each player played in the filtered games, with win rate and 95% range.</p><div id="pools"></div></article>
+      </div>
+    </section>
+
+    <section id="view-series" class="view" hidden>
+      <div class="series-head">
+        <p>Track a Fearless series as it happens. Champions picked in earlier games are locked for both teams. Draft Desk shows each opponent player's remaining pool and the bans that take away the most comfort.</p>
+        <div class="row">
+          <label>Format <select id="format"><option value="3">Bo3</option><option value="5" selected>Bo5</option></select></label>
+          <button id="new-series" class="ghost">New series</button>
+          <button id="export" class="ghost">Export CSV</button>
+        </div>
+      </div>
+      <div class="series-grid">
+        <div class="card">
+          <h2>Games so far</h2>
+          <div id="games"></div>
+          <form id="add-game" class="add-game">
+            <label for="pick-input">Add a picked champion to <span id="cur-game">Game 1</span></label>
+            <div class="row">
+              <input id="pick-input" list="champions" autocomplete="off" placeholder="Type a champion">
+              <select id="pick-team"><option value="opp">Opponent</option><option value="us">Us</option></select>
+              <button class="primary" type="submit">Lock</button>
+            </div>
+            <datalist id="champions"></datalist>
+            <button id="next-game" type="button" class="ghost">Finish game, start next</button>
+          </form>
+        </div>
+        <div class="card">
+          <h2>Ban suggestions for the next game</h2>
+          <p class="hint">Champions still available that make up the largest share of an opponent player's recent games, weighted by a cautious win rate (lower end of the 95% range).</p>
+          <div id="bans"></div>
+          <h2 style="margin-top:20px">Opponent pools left</h2>
+          <div id="left"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="muted">Data: GRID official esports data via the Sky's The Limit 2026 hackathon starter, used under its license for this hackathon only. Runs on your machine; nothing is uploaded. Not endorsed by Riot Games.</footer>
+</body>
+</html>
