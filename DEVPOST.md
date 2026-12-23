@@ -23,7 +23,7 @@ Fearless Draft changed draft prep. Every game of a series takes ten champions aw
 **Junie CLI** worked in the repository and made two commits with a `Co-authored-by: Junie` trailer:
 - tests for the feed reader on a synthetic `.jsonl.zst` file;
 - the whole "Draft by game in the series" feature;
-- a project-wide Bugbot review with two confirmed fixes, each with a test.
+- a project-wide Junie code review with two confirmed fixes, each with a test.
 
 Details are in `JETBRAINS.md`.
 
